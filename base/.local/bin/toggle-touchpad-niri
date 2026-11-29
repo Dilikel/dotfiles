@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+
+TOUCHPAD_CONF="$HOME/.config/niri/conf/touchpad.kdl"
+mkdir -p "$(dirname "$TOUCHPAD_CONF")"
+
+if [ -f "$TOUCHPAD_CONF" ] && grep -qE '^\s*off\b' "$TOUCHPAD_CONF"; then
+  printf '// touchpad enabled\n' > "$TOUCHPAD_CONF"
+  notify-send -u low -i input-touchpad "System" "Тачпад включен"
+else
+  printf 'input {\n    touchpad {\n        off\n    }\n}\n' > "$TOUCHPAD_CONF"
+  notify-send -u low -i input-touchpad-disabled "System" "Тачпад выключен"
+fi
+
+niri msg action load-config-file

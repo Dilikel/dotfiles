@@ -23,6 +23,9 @@ binds {
     // Set power profile
     Mod+Shift+P { spawn "set-power-profile"; }
 
+    // Toggle touchpad
+    Mod+Shift+E { spawn "toggle-touchpad-niri"; }
+
     // Copy / Paste
     Mod+C { spawn "wtype" "-M" "ctrl" "-k" "Insert"; }
     Mod+V { spawn "wtype" "-M" "shift" "-k" "Insert"; }
