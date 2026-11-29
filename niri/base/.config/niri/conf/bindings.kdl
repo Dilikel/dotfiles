@@ -9,6 +9,7 @@ binds {
     Mod+D { spawn "foot" "-e" "lazydocker"; }
     Mod+Grave { spawn "Telegram"; }
     Mod+Q { spawn "throne"; }
+    Mod+N { spawn "obsidian"; }
     // Mod+L { spawn "localsend"; }
 
     // Menus
