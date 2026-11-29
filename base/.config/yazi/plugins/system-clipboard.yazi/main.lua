@@ -50,6 +50,31 @@ local get_cwd = ya.sync(function(state)
 	return tostring(cx.active.current.cwd)
 end)
 
+---@return boolean
+local is_yanked_cut = ya.sync(function()
+	return cx.yanked.is_cut
+end)
+
+---@param a? string[]
+---@param b? string[]
+---@return boolean
+local function same_paths(a, b)
+	if not a or not b or #a ~= #b then
+		return false
+	end
+	local counts = {}
+	for _, p in ipairs(a) do
+		counts[p] = (counts[p] or 0) + 1
+	end
+	for _, p in ipairs(b) do
+		if not counts[p] or counts[p] == 0 then
+			return false
+		end
+		counts[p] = counts[p] - 1
+	end
+	return true
+end
+
 ---@class ClipboardPlugin
 ---@field notify_unknown_display_server boolean
 ---@field disable_paste_notifications boolean
@@ -146,6 +171,15 @@ function M:copy()
 	if err then
 		return self:notify_error(err)
 	end
+
+	local verb = is_yanked_cut() and "Cut" or "Copied"
+	local noun = #paths == 1 and "item" or "items"
+	ya.notify({
+		title = "Clipboard",
+		content = string.format("%s %d %s to system clipboard", verb, #paths, noun),
+		timeout = 2,
+		level = "info",
+	})
 end
 
 ---@return string? cmd
@@ -324,6 +358,11 @@ function M:paste()
 	end
 	if not paths or #paths == 0 then
 		return self:notify_error("No files in clipboard")
+	end
+
+	if is_yanked_cut() and same_paths(paths, get_yanked_paths()) then
+		ya.emit("paste", {})
+		return
 	end
 
 	ya.dbg("Clipboard", "paste paths", paths)
