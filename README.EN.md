@@ -2,21 +2,19 @@
 
 🇷🇺 [Русская версия](README.md)
 
-My configs for **Arch Linux** (Wayland): several window managers, per-hardware profiles and a Python installer. Symlinks are managed with [GNU Stow](https://www.gnu.org/software/stow/).
+My configs for **Arch Linux** (Wayland) built around **niri**: per-hardware profiles and a Python installer. Symlinks are managed with [GNU Stow](https://www.gnu.org/software/stow/).
 
-> ⚠️ **I use niri.** The **Hyprland** and **MangoWM** configs are outdated and may not work on recent versions of those WMs. They are kept in the repo as a starting point, but only the `niri` configs are maintained.
-
-| Component                 | Used                                                                           |
-| ------------------------- | ------------------------------------------------------------------------------ |
-| WM / compositor           | [niri](https://github.com/YaLTeR/niri) (main), Hyprland and MangoWM (outdated) |
-| Session                   | `uwsm`                                                                         |
-| Bar / notifications / OSD | `waybar`, `mako`, `swayosd`                                                    |
-| Launcher                  | `rofi`                                                                         |
-| Terminal / shell          | `foot`, `fish`                                                                 |
-| Editor                    | `neovim` (LazyVim based)                                                       |
-| File manager              | `yazi` (terminal), `nautilus`                                                  |
-| Networking                | `iwd` + `systemd-networkd` + `systemd-resolved`                                |
-| Keyboard layout           | `keyd` (CapsLock: Esc on tap, navigation layer on hold)                        |
+| Component                 | Used                                                   |
+| ------------------------- | ------------------------------------------------------ |
+| Compositor                | [niri](https://github.com/YaLTeR/niri)                 |
+| Session                   | `uwsm`                                                 |
+| Bar / notifications / OSD | `waybar`, `mako`, `swayosd`                            |
+| Launcher                  | `rofi`                                                 |
+| Terminal / shell          | `foot`, `fish`                                         |
+| Editor                    | `neovim` (LazyVim based)                               |
+| File manager              | `yazi` (terminal), `nautilus`                          |
+| Networking                | `iwd` + `systemd-networkd` + `systemd-resolved`        |
+| Keyboard layout           | `keyd` (CapsLock: Esc on tap, navigation layer on hold) |
 
 ---
 
@@ -25,21 +23,19 @@ My configs for **Arch Linux** (Wayland): several window managers, per-hardware p
 ```
 dotfiles/
 ├── install.py            # installer
-├── base/                 # configs shared by every WM (fish, nvim, foot, rofi, yazi, mako, waybar styles, ~/.local/bin ...)
+├── base/                 # shared configs (fish, nvim, foot, rofi, yazi, mako, waybar styles, ~/.local/bin ...)
 ├── system/               # system files, stowed into /  (e.g. /etc/keyd/default.conf)
-├── niri/                 # niri configs (maintained)
-├── hypr/                 # Hyprland configs (outdated)
-├── mango/                # MangoWM configs (outdated)
+├── niri/                 # niri compositor configs
 └── install/
-    ├── packages/         # package lists (pacman / yay), separate for each WM and for drivers
+    ├── packages/         # package lists (pacman / yay) for base system, niri and drivers
     └── conf/etc/systemd/network/   # .network templates for systemd-networkd
 ```
 
-Inside each WM directory configs are split into **profiles** (each profile is a separate stow package):
+Inside `niri/`, configs are split into **profiles** (each profile is a separate stow package):
 
 | Profile          | Purpose                                                      |
 | ---------------- | ------------------------------------------------------------ |
-| `base`           | shared WM settings: binds, visuals, autostart, rules         |
+| `base`           | shared niri settings: binds, visuals, autostart, window rules |
 | `pc` / `laptop`  | monitors and input (touchpad, layout) for a specific machine |
 | `amd` / `nvidia` | environment variables and settings for the GPU               |
 
@@ -80,7 +76,7 @@ What the installer does, step by step:
 5. Asks which **GPU drivers** to install (`amd`, `nvidia`, both, or skip) and installs the packages from `install/packages/drivers/<name>`.
 6. Enables the `keyd`, `cups` and `bluetooth` services (see [Services](#-services)).
 7. Stows `base` into `~` and `system` into `/`.
-8. Asks which WM to install (`hypr`, `mango` or `niri`), installs its packages and stows the WM's `base`.
+8. Installs `niri` packages and stows `niri/base`.
 9. Asks which profiles to enable (for example `pc nvidia` or `laptop amd`) and stows them.
 
 The installer is safe to re-run: already installed packages, `yay`, enabled services, `multilib` and symlinks are skipped or recreated (`stow -R`). If a regular file sits where a symlink should go, stow reports a conflict and you need to move or remove that file yourself.
@@ -109,7 +105,7 @@ If you don't want to run the installer, everything can be done by hand. Example 
 stow -v -t ~ base
 sudo stow -v -t / system
 
-# configs of the chosen WM
+# niri configs
 cd niri
 stow -v -t ~ base pc nvidia
 ```
@@ -131,7 +127,7 @@ fish_add_path ~/.local/bin
 chmod +x ~/.local/bin/*
 ```
 
-Start the WM through `uwsm` (for example from a TTY: `uwsm start niri.desktop`).
+Start `niri` through `uwsm` (for example from a TTY: `uwsm start niri.desktop`).
 
 ---
 
@@ -155,7 +151,7 @@ The installer enables these services itself. If you installed manually, enable t
 
 ## 🔧 Managing symlinks
 
-Run all commands from the repo root (or from the WM directory for its profiles).
+Run all commands from the repo root (or from `niri/` for its profiles).
 
 | Task                                   | Command                    |
 | -------------------------------------- | -------------------------- |
@@ -183,7 +179,7 @@ stow -v -t ~ amd
 
 **Add a new config:** put the file into the right package keeping its path relative to `~` (for example `base/.config/foo/foo.conf`) and run `stow -R -t ~ base`.
 
-> `*.md`, `*.sh`, `*.png` and `*touchpad.conf` files are excluded from stow via `.stow-local-ignore`.
+> `*.md`, `*.sh` and `*.png` files are excluded from stow via `.stow-local-ignore`.
 
 ---
 
@@ -223,6 +219,8 @@ sudo pacman -Sy
 | `Mod + Shift + A` | `wiremix`, audio                        |
 | `Mod + Shift + T` | `btop`, monitoring                      |
 | `Mod + Shift + P` | toggle power profile                    |
+| `Mod + Shift + E` | toggle touchpad                         |
+| `Mod + Shift + S` | lock screen (`hyprlock`)                |
 | `Mod + Shift + V` | clipboard history (`cliphist` + `rofi`) |
 
 **Misc:**
