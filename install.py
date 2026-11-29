@@ -221,9 +221,6 @@ def yay_setup() -> Error | None:
         )
 
 
-wms = (WM("hypr"), WM("mango"), WM("niri"))
-
-
 def drivers_install() -> Error | None:
     logger.info(
         "Выберите драйверы видеокарты (через пробел, пустой ввод - пропустить):"
@@ -331,33 +328,21 @@ def install() -> Error | None:
     if err := stow_base_install():
         return err
 
-    logger.info("Выберите оконный менеджер:")
-    for i, wm in enumerate(wms):
-        logger.info(f"{i}) {wm.name}")
-
-    while True:
-        try:
-            choice = int(input("Введите номер: "))
-            if 0 <= choice < len(wms):
-                selected_wm = wms[choice]
-                break
-        except ValueError:
-            pass
-        logger.error("Введен неверный номер, попробуйте снова")
-
-    if err := selected_wm.install():
+    niri = WM("niri")
+    logger.info("Ставим пакеты для niri...")
+    if err := niri.install():
         return err
 
-    logger.info(f"Делаем симлинки для {selected_wm.name}...")
-    if err := stow_install("base", target="~", cwd=selected_wm.name):
+    logger.info("Делаем симлинки для niri...")
+    if err := stow_install("base", target="~", cwd=niri.name):
         return err
 
-    wm_path = Path(selected_wm.name)
+    niri_path = Path(niri.name)
     available_dirs = sorted(
-        f.name for f in wm_path.iterdir() if f.is_dir() and f.name != "base"
+        f.name for f in niri_path.iterdir() if f.is_dir() and f.name != "base"
     )
     for d in choose_profiles(available_dirs):
-        if err := stow_install(d, target="~", cwd=selected_wm.name):
+        if err := stow_install(d, target="~", cwd=niri.name):
             return err
 
     return None
