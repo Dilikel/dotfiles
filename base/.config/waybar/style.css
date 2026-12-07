@@ -3,7 +3,7 @@
   color: #a9b1d6;
   border: none;
   border-radius: 0;
-  min-height: 0;
+  min-height: 0px;
   font-family: "JetBrainsMono Nerd Font";
   font-size: 12px;
 }
@@ -45,6 +45,42 @@ menu {
 
 #workspaces button.empty {
   opacity: 0.5;
+}
+
+#taskbar {
+  margin: 0 0 0 4px;
+  padding: 0;
+}
+
+#taskbar.empty {
+  margin: 0;
+  padding: 0;
+}
+
+#taskbar button {
+  all: initial;
+  padding: 0 4px;
+  margin: 0 1.5px;
+  min-height: 0px;
+  min-width: 0px;
+  border: none;
+  border-radius: 5px;
+  background-color: transparent;
+}
+
+#taskbar button image {
+  padding: 0;
+  margin: 0;
+  min-height: 0px;
+  min-width: 0px;
+}
+
+#taskbar button.active {
+  background-color: rgba(122, 162, 247, 0.25);
+}
+
+#taskbar button:hover {
+  background-color: rgba(122, 162, 247, 0.15);
 }
 
 #cpu,
@@ -99,7 +135,8 @@ tooltip {
   color: #a55555;
 }
 
-#language {
+#language,
+#custom-language {
   margin-right: 17px;
   padding: 0 5px;
   font-weight: bold;
