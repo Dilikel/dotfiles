@@ -1,0 +1,43 @@
+#!/usr/bin/env python3
+
+import glob
+import sys
+import time
+
+
+def find_scroll_leds() -> list[str]:
+    return sorted(glob.glob("/sys/class/leds/input*::scrolllock/brightness"))
+
+
+def current_layout(leds: list[str]) -> str:
+    for path in leds:
+        try:
+            with open(path, "r", encoding="utf-8") as f:
+                if f.read().strip() == "1":
+                    return "RU"
+        except OSError:
+            continue
+    return "EN"
+
+
+def main() -> None:
+    leds = find_scroll_leds()
+    if "--once" in sys.argv[1:]:
+        print(current_layout(leds), flush=True)
+        return
+
+    last: str | None = None
+    tick = 0
+    while True:
+        if tick % 20 == 0:
+            leds = find_scroll_leds()
+        layout = current_layout(leds)
+        if layout != last:
+            print(layout, flush=True)
+            last = layout
+        tick += 1
+        time.sleep(0.15)
+
+
+if __name__ == "__main__":
+    main()

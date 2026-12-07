@@ -1,0 +1,5 @@
+#!/bin/sh
+
+if ! command -v uwsm >/dev/null 2>&1 || ! uwsm check is-active compositor-only >/dev/null 2>&1; then
+  systemctl --user stop graphical-session.target >/dev/null 2>&1
+fi

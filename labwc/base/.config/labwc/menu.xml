@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<openbox_menu>
+
+  <menu id="client-menu">
+    <item label="Minimize">
+      <action name="Iconify" />
+    </item>
+    <item label="Maximize">
+      <action name="ToggleMaximize" />
+    </item>
+    <item label="Fullscreen">
+      <action name="ToggleFullscreen" />
+    </item>
+    <item label="Roll Up/Down">
+      <action name="ToggleShade" />
+    </item>
+    <item label="Decorations">
+      <action name="ToggleDecorations" />
+    </item>
+    <item label="Always on Top">
+      <action name="ToggleAlwaysOnTop" />
+    </item>
+    <menu id="client-send-to-menu" />
+    <item label="Close">
+      <action name="Close" />
+    </item>
+  </menu>
+
+  <menu id="root-menu">
+    <item label="Terminal">
+      <action name="Execute" command="foot -c ~/.config/foot/labwc_foot.ini" />
+    </item>
+    <item label="Applications">
+      <action name="Execute" command="rofi -show drun" />
+    </item>
+    <item label="Files">
+      <action name="Execute" command="nautilus --new-window" />
+    </item>
+    <item label="Browser">
+      <action name="Execute" command="google-chrome-stable" />
+    </item>
+    <separator />
+    <menu id="client-list-combined-menu" label="Windows" />
+    <separator />
+    <item label="Reconfigure">
+      <action name="Reconfigure" />
+    </item>
+    <item label="Exit">
+      <action name="If">
+        <prompt message="Выйти из labwc?" />
+        <then>
+          <action name="Execute">
+            <command>sh -c 'if command -v uwsm &gt;/dev/null 2&gt;&amp;1 &amp;&amp; uwsm check is-active compositor-only &gt;/dev/null 2&gt;&amp;1; then uwsm stop || labwc --exit; else labwc --exit; fi'</command>
+          </action>
+        </then>
+      </action>
+    </item>
+  </menu>
+
+</openbox_menu>

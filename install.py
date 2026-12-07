@@ -221,6 +221,9 @@ def yay_setup() -> Error | None:
         )
 
 
+wms = (WM("niri"), WM("labwc"))
+
+
 def drivers_install() -> Error | None:
     logger.info(
         "Выберите драйверы видеокарты (через пробел, пустой ввод - пропустить):"
@@ -259,7 +262,17 @@ def stow_install(
 
 def stow_base_install() -> Error | None:
     specials_dirs = (
-        Path("~/.config") / x for x in ("hypr", "waybar", "uwsm", "uwsm/env.d")
+        Path("~/.config") / x
+        for x in (
+            "foot",
+            "hypr",
+            "waybar",
+            "uwsm",
+            "uwsm/env.d",
+            "uwsm/env-labwc.d",
+            "labwc",
+            "labwc/environment.d",
+        )
     )
     for spd in specials_dirs:
         spd = spd.expanduser()
@@ -276,14 +289,22 @@ def stow_base_install() -> Error | None:
     return None
 
 
-def choose_profiles(available_dirs: list[str]) -> list[str]:
-    logger.info("Выберите нужные конфиги для установки (через пробел, номер или имя):")
+def choose_profiles(
+    available_dirs: list[str],
+    prompt: str = "Выберите нужные конфиги для установки (через пробел, номер или имя):",
+    allow_empty: bool = True,
+) -> list[str]:
+    logger.info(prompt)
     for i, d in enumerate(available_dirs):
         logger.info(f"{i}: {d}")
 
     while True:
         chosen = []
-        for token in input("Ваш выбор: ").split():
+        tokens = input("Ваш выбор: ").split()
+        if not tokens and not allow_empty:
+            logger.error("Нужно выбрать хотя бы один вариант, попробуйте снова")
+            continue
+        for token in tokens:
             if token in available_dirs:
                 chosen.append(token)
             elif token.isdigit() and int(token) < len(available_dirs):
@@ -328,22 +349,32 @@ def install() -> Error | None:
     if err := stow_base_install():
         return err
 
-    niri = WM("niri")
-    logger.info("Ставим пакеты для niri...")
-    if err := niri.install():
-        return err
-
-    logger.info("Делаем симлинки для niri...")
-    if err := stow_install("base", target="~", cwd=niri.name):
-        return err
-
-    niri_path = Path(niri.name)
-    available_dirs = sorted(
-        f.name for f in niri_path.iterdir() if f.is_dir() and f.name != "base"
+    wm_map = {wm.name: wm for wm in wms}
+    selected_wms = choose_profiles(
+        list(wm_map.keys()),
+        prompt="Выберите композитор (через пробел, номер или имя):",
+        allow_empty=False,
     )
-    for d in choose_profiles(available_dirs):
-        if err := stow_install(d, target="~", cwd=niri.name):
+    for wm_name in selected_wms:
+        wm = wm_map[wm_name]
+        logger.info(f"Ставим пакеты для {wm.name}...")
+        if err := wm.install():
             return err
+
+        logger.info(f"Делаем симлинки для {wm.name}...")
+        if err := stow_install("base", target="~", cwd=wm.name):
+            return err
+
+        wm_path = Path(wm.name)
+        available_dirs = sorted(
+            f.name for f in wm_path.iterdir() if f.is_dir() and f.name != "base"
+        )
+        for d in choose_profiles(
+            available_dirs,
+            prompt=f"Выберите нужные конфиги для {wm.name} (через пробел, номер или имя):",
+        ):
+            if err := stow_install(d, target="~", cwd=wm.name):
+                return err
 
     return None
 

@@ -1,0 +1,28 @@
+profile pc-dual {
+    output HDMI-A-1 {
+        mode 1920x1080@74.973Hz
+        scale 1.0
+        position 0,0
+    }
+    output HDMI-A-2 {
+        mode 1920x1080@60.000Hz
+        scale 1.0
+        position 1920,0
+    }
+}
+
+profile pc-hdmi1 {
+    output HDMI-A-1 {
+        mode 1920x1080@74.973Hz
+        scale 1.0
+        position 0,0
+    }
+}
+
+profile pc-hdmi2 {
+    output HDMI-A-2 {
+        mode 1920x1080@60.000Hz
+        scale 1.0
+        position 0,0
+    }
+}
