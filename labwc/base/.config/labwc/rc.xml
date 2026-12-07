@@ -452,6 +452,18 @@
         </then>
       </action>
     </windowRule>
+    <windowRule identifier="org.gnome.Nautilus">
+      <action name="If">
+        <query><maximized>none</maximized></query>
+        <then>
+          <action name="AutoPlace" policy="cursor" />
+          <action name="MoveRelative" x="1" y="1" />
+          <action name="MoveToEdge" direction="left" snapWindows="no" />
+          <action name="MoveToEdge" direction="up" snapWindows="no" />
+          <action name="MoveRelative" x="170" y="104" />
+        </then>
+      </action>
+    </windowRule>
     <windowRule title="*Picture-in-Picture*">
       <action name="ToggleAlwaysOnTop" />
     </windowRule>
