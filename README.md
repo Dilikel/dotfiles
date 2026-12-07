@@ -10,10 +10,10 @@
 | Сессия                     | [uwsm](https://github.com/Vladimir-csp/uwsm)                                                                                            |
 | Панель / уведомления / OSD | [waybar](https://github.com/Alexays/Waybar), [mako](https://github.com/emersion/mako), [swayosd](https://github.com/ErikReider/SwayOSD) |
 | Лаунчер                    | [rofi](https://github.com/davatorium/rofi)                                                                                              |
-| Терминал / шелл            | `foot`, [fish](https://github.com/fish-shell/fish-shell)                                                                                |
+| Терминал / шелл            | [foot](https://codeberg.org/dnkl/foot), [fish](https://github.com/fish-shell/fish-shell)                                                |
 | Редактор                   | [neovim](https://github.com/neovim/neovim) (на базе [LazyVim](https://github.com/LazyVim/LazyVim))                                      |
-| Файловый менеджер          | [yazi](https://github.com/sxyazi/yazi) (в терминале), `nautilus`                                                                        |
-| Сеть                       | `iwd` + [systemd-networkd](https://github.com/systemd/systemd) + [systemd-resolved](https://github.com/systemd/systemd)                 |
+| Файловый менеджер          | [yazi](https://github.com/sxyazi/yazi) (в терминале), [nautilus](https://github.com/GNOME/nautilus)                                     |
+| Сеть                       | [iwd](https://git.kernel.org/pub/scm/network/wireless/iwd.git/) + [systemd-networkd](https://github.com/systemd/systemd) + [systemd-resolved](https://github.com/systemd/systemd) |
 | Раскладка клавиатуры       | [keyd](https://github.com/rvaiya/keyd) (CapsLock: Esc по тапу, слой навигации по зажатию)                                               |
 
 ---
@@ -70,7 +70,7 @@ python install.py
 
 Что делает установщик по шагам:
 
-1. Копирует шаблоны `install/conf/etc/systemd/network/*.network` в `/etc/systemd/network/`, включает `iwd`, [`systemd-networkd`](https://github.com/systemd/systemd), [`systemd-resolved`](https://github.com/systemd/systemd), делает `/etc/resolv.conf` ссылкой на `stub-resolv.conf` (чтобы DNS шёл через [`systemd-resolved`](https://github.com/systemd/systemd)) и включает `multilib` в `pacman.conf`.
+1. Копирует шаблоны `install/conf/etc/systemd/network/*.network` в `/etc/systemd/network/`, включает [`iwd`](https://git.kernel.org/pub/scm/network/wireless/iwd.git/), [`systemd-networkd`](https://github.com/systemd/systemd), [`systemd-resolved`](https://github.com/systemd/systemd), делает `/etc/resolv.conf` ссылкой на `stub-resolv.conf` (чтобы DNS шёл через [`systemd-resolved`](https://github.com/systemd/systemd)) и включает `multilib` в `pacman.conf`.
 2. Ставит базовые пакеты из `install/packages/pacman`.
 3. Обновляет зеркала через [`rate-mirrors`](https://github.com/westandskif/rate-mirrors) (подбирает самые быстрые для RU и перезаписывает `/etc/pacman.d/mirrorlist`; если что-то пошло не так, старый список остаётся).
 4. Собирает и ставит [`yay`](https://github.com/Jguer/yay), затем пакеты из `install/packages/yay`.
@@ -146,13 +146,13 @@ chmod +x ~/.local/bin/*
 
 | Сервис                                                                                                  | Зачем                                                  |
 | ------------------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
-| `iwd`                                                                                                   | Wi-Fi, с ним работает [`impala`](https://github.com/pythops/impala) |
+| [`iwd`](https://git.kernel.org/pub/scm/network/wireless/iwd.git/)                                       | Wi-Fi, с ним работает [`impala`](https://github.com/pythops/impala) |
 | [`systemd-networkd`](https://github.com/systemd/systemd), [`systemd-resolved`](https://github.com/systemd/systemd) | сеть и DNS                                             |
 | [`keyd`](https://github.com/rvaiya/keyd)                                                                | переназначение клавиш (CapsLock и слой навигации)      |
 | [`cups`](https://github.com/OpenPrinting/cups)                                                          | сервер печати: без него не работают принтеры и сканеры |
 | `bluetooth`                                                                                             | демон [`bluez`](https://github.com/bluez/bluez), с ним работает [`bluetui`](https://github.com/pythops/bluetui) |
 
-[`impala`](https://github.com/pythops/impala) и [`bluetui`](https://github.com/pythops/bluetui) это только TUI-клиенты: сами они в фоне не запускаются, но общаются с сервисами `iwd` и `bluetooth`, и без них ничего не покажут.
+[`impala`](https://github.com/pythops/impala) и [`bluetui`](https://github.com/pythops/bluetui) это только TUI-клиенты: сами они в фоне не запускаются, но общаются с сервисами [`iwd`](https://git.kernel.org/pub/scm/network/wireless/iwd.git/) и `bluetooth`, и без них ничего не покажут.
 
 Слой навигации [`keyd`](https://github.com/rvaiya/keyd): `CapsLock + h/j/k/l` это стрелки, `a`/`e` это Home/End, `u`/`d` это PageUp/PageDown.
 

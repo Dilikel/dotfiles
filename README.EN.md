@@ -10,10 +10,10 @@ My configs for **Arch Linux** (Wayland) built around **[niri](https://github.com
 | Session                   | [uwsm](https://github.com/Vladimir-csp/uwsm)                                                                                            |
 | Bar / notifications / OSD | [waybar](https://github.com/Alexays/Waybar), [mako](https://github.com/emersion/mako), [swayosd](https://github.com/ErikReider/SwayOSD) |
 | Launcher                  | [rofi](https://github.com/davatorium/rofi)                                                                                              |
-| Terminal / shell          | `foot`, [fish](https://github.com/fish-shell/fish-shell)                                                                                |
+| Terminal / shell          | [foot](https://codeberg.org/dnkl/foot), [fish](https://github.com/fish-shell/fish-shell)                                                |
 | Editor                    | [neovim](https://github.com/neovim/neovim) ([LazyVim](https://github.com/LazyVim/LazyVim) based)                                        |
-| File manager              | [yazi](https://github.com/sxyazi/yazi) (terminal), `nautilus`                                                                           |
-| Networking                | `iwd` + [systemd-networkd](https://github.com/systemd/systemd) + [systemd-resolved](https://github.com/systemd/systemd)                 |
+| File manager              | [yazi](https://github.com/sxyazi/yazi) (terminal), [nautilus](https://github.com/GNOME/nautilus)                                         |
+| Networking                | [iwd](https://git.kernel.org/pub/scm/network/wireless/iwd.git/) + [systemd-networkd](https://github.com/systemd/systemd) + [systemd-resolved](https://github.com/systemd/systemd) |
 | Keyboard layout           | [keyd](https://github.com/rvaiya/keyd) (CapsLock: Esc on tap, navigation layer on hold)                                                 |
 
 ---
@@ -70,7 +70,7 @@ python install.py
 
 What the installer does, step by step:
 
-1. Copies the `install/conf/etc/systemd/network/*.network` templates into `/etc/systemd/network/`, enables `iwd`, [`systemd-networkd`](https://github.com/systemd/systemd), [`systemd-resolved`](https://github.com/systemd/systemd), links `/etc/resolv.conf` to `stub-resolv.conf` (so DNS goes through [`systemd-resolved`](https://github.com/systemd/systemd)) and enables `multilib` in `pacman.conf`.
+1. Copies the `install/conf/etc/systemd/network/*.network` templates into `/etc/systemd/network/`, enables [`iwd`](https://git.kernel.org/pub/scm/network/wireless/iwd.git/), [`systemd-networkd`](https://github.com/systemd/systemd), [`systemd-resolved`](https://github.com/systemd/systemd), links `/etc/resolv.conf` to `stub-resolv.conf` (so DNS goes through [`systemd-resolved`](https://github.com/systemd/systemd)) and enables `multilib` in `pacman.conf`.
 2. Installs base packages from `install/packages/pacman`.
 3. Updates the mirrors with [`rate-mirrors`](https://github.com/westandskif/rate-mirrors) (picks the fastest ones for RU and overwrites `/etc/pacman.d/mirrorlist`; if anything fails, the old list is kept).
 4. Builds and installs [`yay`](https://github.com/Jguer/yay), then installs packages from `install/packages/yay`.
@@ -146,13 +146,13 @@ The installer enables these services itself. If you installed manually, enable t
 
 | Service                                                                                                            | What for                                                                                                     |
 | ------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------ |
-| `iwd`                                                                                                              | Wi-Fi, used by [`impala`](https://github.com/pythops/impala)                                                 |
+| [`iwd`](https://git.kernel.org/pub/scm/network/wireless/iwd.git/)                                                  | Wi-Fi, used by [`impala`](https://github.com/pythops/impala)                                                 |
 | [`systemd-networkd`](https://github.com/systemd/systemd), [`systemd-resolved`](https://github.com/systemd/systemd) | networking and DNS                                                                                           |
 | [`keyd`](https://github.com/rvaiya/keyd)                                                                           | key remapping (CapsLock and the navigation layer)                                                            |
 | [`cups`](https://github.com/OpenPrinting/cups)                                                                     | print server: printers and scanners need it                                                                  |
 | `bluetooth`                                                                                                        | the [`bluez`](https://github.com/bluez/bluez) daemon, used by [`bluetui`](https://github.com/pythops/bluetui) |
 
-[`impala`](https://github.com/pythops/impala) and [`bluetui`](https://github.com/pythops/bluetui) are only TUI clients: they don't run in the background, but they talk to the `iwd` and `bluetooth` services and show nothing without them.
+[`impala`](https://github.com/pythops/impala) and [`bluetui`](https://github.com/pythops/bluetui) are only TUI clients: they don't run in the background, but they talk to the [`iwd`](https://git.kernel.org/pub/scm/network/wireless/iwd.git/) and `bluetooth` services and show nothing without them.
 
 [`keyd`](https://github.com/rvaiya/keyd) navigation layer: `CapsLock + h/j/k/l` are arrows, `a`/`e` are Home/End, `u`/`d` are PageUp/PageDown.
 
