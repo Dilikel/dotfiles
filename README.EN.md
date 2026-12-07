@@ -2,19 +2,19 @@
 
 🇷🇺 [Русская версия](README.md)
 
-My configs for **Arch Linux** (Wayland) built around **niri**: per-hardware profiles and a Python installer. Symlinks are managed with [GNU Stow](https://www.gnu.org/software/stow/).
+My configs for **Arch Linux** (Wayland) built around **[niri](https://github.com/YaLTeR/niri)** and **[labwc](https://github.com/labwc/labwc)**: per-hardware profiles and a Python installer. Symlinks are managed with [GNU Stow](https://www.gnu.org/software/stow/).
 
-| Component                 | Used                                                   |
-| ------------------------- | ------------------------------------------------------ |
-| Compositor                | [niri](https://github.com/YaLTeR/niri)                 |
-| Session                   | `uwsm`                                                 |
-| Bar / notifications / OSD | `waybar`, `mako`, `swayosd`                            |
-| Launcher                  | `rofi`                                                 |
-| Terminal / shell          | `foot`, `fish`                                         |
-| Editor                    | `neovim` (LazyVim based)                               |
-| File manager              | `yazi` (terminal), `nautilus`                          |
-| Networking                | `iwd` + `systemd-networkd` + `systemd-resolved`        |
-| Keyboard layout           | `keyd` (CapsLock: Esc on tap, navigation layer on hold) |
+| Component                 | Used                                                                                                                                    |
+| ------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| Compositor                | [niri](https://github.com/YaLTeR/niri) / [labwc](https://github.com/labwc/labwc)                                                        |
+| Session                   | [uwsm](https://github.com/Vladimir-csp/uwsm)                                                                                            |
+| Bar / notifications / OSD | [waybar](https://github.com/Alexays/Waybar), [mako](https://github.com/emersion/mako), [swayosd](https://github.com/ErikReider/SwayOSD) |
+| Launcher                  | [rofi](https://github.com/davatorium/rofi)                                                                                              |
+| Terminal / shell          | `foot`, [fish](https://github.com/fish-shell/fish-shell)                                                                                |
+| Editor                    | [neovim](https://github.com/neovim/neovim) ([LazyVim](https://github.com/LazyVim/LazyVim) based)                                        |
+| File manager              | [yazi](https://github.com/sxyazi/yazi) (terminal), `nautilus`                                                                           |
+| Networking                | `iwd` + [systemd-networkd](https://github.com/systemd/systemd) + [systemd-resolved](https://github.com/systemd/systemd)                 |
+| Keyboard layout           | [keyd](https://github.com/rvaiya/keyd) (CapsLock: Esc on tap, navigation layer on hold)                                                 |
 
 ---
 
@@ -26,20 +26,21 @@ dotfiles/
 ├── base/                 # shared configs (fish, nvim, foot, rofi, yazi, mako, waybar styles, ~/.local/bin ...)
 ├── system/               # system files, stowed into /  (e.g. /etc/keyd/default.conf)
 ├── niri/                 # niri compositor configs
+├── labwc/                # labwc stacking compositor configs
 └── install/
-    ├── packages/         # package lists (pacman / yay) for base system, niri and drivers
+    ├── packages/         # package lists (pacman / yay) for base system, niri, labwc and drivers
     └── conf/etc/systemd/network/   # .network templates for systemd-networkd
 ```
 
-Inside `niri/`, configs are split into **profiles** (each profile is a separate stow package):
+Inside `niri/` and `labwc/`, configs are split into **profiles** (each profile is a separate stow package):
 
-| Profile          | Purpose                                                      |
-| ---------------- | ------------------------------------------------------------ |
-| `base`           | shared niri settings: binds, visuals, autostart, window rules |
-| `pc` / `laptop`  | monitors and input (touchpad, layout) for a specific machine |
-| `amd` / `nvidia` | environment variables and settings for the GPU               |
+| Profile          | Purpose                                                                     |
+| ---------------- | --------------------------------------------------------------------------- |
+| `base`           | shared compositor settings: binds, visuals, autostart, window rules         |
+| `pc` / `laptop`  | monitors (`monitors.kdl` for [niri](https://github.com/YaLTeR/niri), `kanshi` for [labwc](https://github.com/labwc/labwc)) and per-machine input |
+| `amd` / `nvidia` | environment variables and settings for the GPU                              |
 
-Example: `niri/base`, `niri/laptop`, `niri/nvidia`.
+Example: `niri/base`, `niri/laptop`, `niri/nvidia` or `labwc/base`, `labwc/pc`, `labwc/nvidia`.
 
 ---
 
@@ -69,17 +70,17 @@ python install.py
 
 What the installer does, step by step:
 
-1. Copies the `install/conf/etc/systemd/network/*.network` templates into `/etc/systemd/network/`, enables `iwd`, `systemd-networkd`, `systemd-resolved`, links `/etc/resolv.conf` to `stub-resolv.conf` (so DNS goes through `systemd-resolved`) and enables `multilib` in `pacman.conf`.
+1. Copies the `install/conf/etc/systemd/network/*.network` templates into `/etc/systemd/network/`, enables `iwd`, [`systemd-networkd`](https://github.com/systemd/systemd), [`systemd-resolved`](https://github.com/systemd/systemd), links `/etc/resolv.conf` to `stub-resolv.conf` (so DNS goes through [`systemd-resolved`](https://github.com/systemd/systemd)) and enables `multilib` in `pacman.conf`.
 2. Installs base packages from `install/packages/pacman`.
-3. Updates the mirrors with `rate-mirrors` (picks the fastest ones for RU and overwrites `/etc/pacman.d/mirrorlist`; if anything fails, the old list is kept).
-4. Builds and installs `yay`, then installs packages from `install/packages/yay`.
+3. Updates the mirrors with [`rate-mirrors`](https://github.com/westandskif/rate-mirrors) (picks the fastest ones for RU and overwrites `/etc/pacman.d/mirrorlist`; if anything fails, the old list is kept).
+4. Builds and installs [`yay`](https://github.com/Jguer/yay), then installs packages from `install/packages/yay`.
 5. Asks which **GPU drivers** to install (`amd`, `nvidia`, both, or skip) and installs the packages from `install/packages/drivers/<name>`.
-6. Enables the `keyd`, `cups` and `bluetooth` services (see [Services](#-services)).
+6. Enables the [`keyd`](https://github.com/rvaiya/keyd), [`cups`](https://github.com/OpenPrinting/cups) and `bluetooth` services (see [Services](#-services)).
 7. Stows `base` into `~` and `system` into `/`.
-8. Installs `niri` packages and stows `niri/base`.
+8. Asks which compositors ([`niri`](https://github.com/YaLTeR/niri), [`labwc`](https://github.com/labwc/labwc)) to install, installs their packages and stows `<compositor>/base`.
 9. Asks which profiles to enable (for example `pc nvidia` or `laptop amd`) and stows them.
 
-The installer is safe to re-run: already installed packages, `yay`, enabled services, `multilib` and symlinks are skipped or recreated (`stow -R`). If a regular file sits where a symlink should go, stow reports a conflict and you need to move or remove that file yourself.
+The installer is safe to re-run: already installed packages, [`yay`](https://github.com/Jguer/yay), enabled services, `multilib` and symlinks are skipped or recreated (`stow -R`). If a regular file sits where a symlink should go, stow reports a conflict and you need to move or remove that file yourself.
 
 ### 3. Installing individual packages
 
@@ -98,15 +99,23 @@ sudo pacman -S --needed - < install/packages/pacman
 
 ### 4. Manual install (with stow)
 
-If you don't want to run the installer, everything can be done by hand. Example for **niri on a desktop PC with NVIDIA** (use `amd` instead of `nvidia` for AMD, and `laptop` instead of `pc` for a laptop):
+If you don't want to run the installer, everything can be done by hand. Example for **[niri](https://github.com/YaLTeR/niri) on a desktop PC with NVIDIA** (use `amd` instead of `nvidia` for AMD, and `laptop` instead of `pc` for a laptop):
 
 ```bash
 # shared configs and system files
 stow -v -t ~ base
 sudo stow -v -t / system
 
-# niri configs
+# niri configs (or cd labwc for labwc)
 cd niri
+stow -v -t ~ base pc nvidia
+```
+
+Before stowing [`labwc`](https://github.com/labwc/labwc) manually, pre-create shared directories so stow links individual files without conflicts:
+
+```bash
+mkdir -p ~/.config/{foot,hypr,waybar,uwsm/env.d,uwsm/env-labwc.d,labwc/environment.d}
+cd labwc
 stow -v -t ~ base pc nvidia
 ```
 
@@ -120,14 +129,14 @@ sudo ln -sf /run/systemd/resolve/stub-resolv.conf /etc/resolv.conf
 
 ### 5. Launch
 
-Add `~/.local/bin` to `PATH` in fish and make the scripts executable:
+Add `~/.local/bin` to `PATH` in [`fish`](https://github.com/fish-shell/fish-shell) and make the scripts executable:
 
 ```fish
 fish_add_path ~/.local/bin
 chmod +x ~/.local/bin/*
 ```
 
-Start `niri` through `uwsm` (for example from a TTY: `uwsm start niri.desktop`).
+Start [`niri`](https://github.com/YaLTeR/niri) or [`labwc`](https://github.com/labwc/labwc) through [`uwsm`](https://github.com/Vladimir-csp/uwsm) (for example from a TTY: `uwsm start niri.desktop` or `uwsm start labwc.desktop`).
 
 ---
 
@@ -135,17 +144,17 @@ Start `niri` through `uwsm` (for example from a TTY: `uwsm start niri.desktop`).
 
 The installer enables these services itself. If you installed manually, enable them with `sudo systemctl enable --now <service>`:
 
-| Service                                | What for                                          |
-| -------------------------------------- | ------------------------------------------------- |
-| `iwd`                                  | Wi-Fi, used by `impala`                           |
-| `systemd-networkd`, `systemd-resolved` | networking and DNS                                |
-| `keyd`                                 | key remapping (CapsLock and the navigation layer) |
-| `cups`                                 | print server: printers and scanners need it       |
-| `bluetooth`                            | the `bluez` daemon, used by `bluetui`             |
+| Service                                                                                                            | What for                                                                                                     |
+| ------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------ |
+| `iwd`                                                                                                              | Wi-Fi, used by [`impala`](https://github.com/pythops/impala)                                                 |
+| [`systemd-networkd`](https://github.com/systemd/systemd), [`systemd-resolved`](https://github.com/systemd/systemd) | networking and DNS                                                                                           |
+| [`keyd`](https://github.com/rvaiya/keyd)                                                                           | key remapping (CapsLock and the navigation layer)                                                            |
+| [`cups`](https://github.com/OpenPrinting/cups)                                                                     | print server: printers and scanners need it                                                                  |
+| `bluetooth`                                                                                                        | the [`bluez`](https://github.com/bluez/bluez) daemon, used by [`bluetui`](https://github.com/pythops/bluetui) |
 
-`impala` and `bluetui` are only TUI clients: they don't run in the background, but they talk to the `iwd` and `bluetooth` services and show nothing without them.
+[`impala`](https://github.com/pythops/impala) and [`bluetui`](https://github.com/pythops/bluetui) are only TUI clients: they don't run in the background, but they talk to the `iwd` and `bluetooth` services and show nothing without them.
 
-`keyd` navigation layer: `CapsLock + h/j/k/l` are arrows, `a`/`e` are Home/End, `u`/`d` are PageUp/PageDown.
+[`keyd`](https://github.com/rvaiya/keyd) navigation layer: `CapsLock + h/j/k/l` are arrows, `a`/`e` are Home/End, `u`/`d` are PageUp/PageDown.
 
 ---
 
@@ -189,10 +198,11 @@ stow -v -t ~ amd
 
 ```bash
 makoctl reload                      # notifications
+labwc --reconfigure                 # reload labwc config (or Mod + Shift + R)
 sudo systemctl restart keyd         # keyd (after editing /etc/keyd/default.conf)
 ```
 
-niri picks up changes to its own config automatically, no restart needed.
+[niri](https://github.com/YaLTeR/niri) picks up changes to its own config automatically, no restart needed.
 
 **System and packages:**
 
@@ -212,16 +222,16 @@ sudo pacman -Sy
 
 **Shortcuts:**
 
-| Bind              | Opens                                   |
-| ----------------- | --------------------------------------- |
-| `Mod + Shift + W` | `impala`, Wi-Fi                         |
-| `Mod + Shift + B` | `bluetui`, Bluetooth                    |
-| `Mod + Shift + A` | `wiremix`, audio                        |
-| `Mod + Shift + T` | `btop`, monitoring                      |
-| `Mod + Shift + P` | toggle power profile                    |
-| `Mod + Shift + E` | toggle touchpad                         |
-| `Mod + Shift + S` | lock screen (`hyprlock`)                |
-| `Mod + Shift + V` | clipboard history (`cliphist` + `rofi`) |
+| Bind              | Opens                                                                                                                    |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| `Mod + Shift + W` | [`impala`](https://github.com/pythops/impala), Wi-Fi                                                                     |
+| `Mod + Shift + B` | [`bluetui`](https://github.com/pythops/bluetui), Bluetooth                                                               |
+| `Mod + Shift + A` | [`wiremix`](https://github.com/tsowell/wiremix), audio                                                                   |
+| `Mod + Shift + T` | [`btop`](https://github.com/aristocratos/btop), monitoring                                                               |
+| `Mod + Shift + P` | toggle power profile                                                                                                     |
+| `Mod + Shift + E` | toggle touchpad                                                                                                          |
+| `Mod + Shift + S` | lock screen ([`hyprlock`](https://github.com/hyprwm/hyprlock))                                                           |
+| `Mod + Shift + V` | clipboard history ([`cliphist`](https://github.com/sentriz/cliphist) + [`rofi`](https://github.com/davatorium/rofi))     |
 
 **Misc:**
 
