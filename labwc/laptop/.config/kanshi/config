@@ -1,0 +1,7 @@
+profile laptop {
+    output eDP-1 {
+        mode 1920x1080@60.000Hz
+        scale 1.3
+        position 0,0
+    }
+}

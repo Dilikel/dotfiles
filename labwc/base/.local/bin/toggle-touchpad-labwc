@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+
+RC_XML="$HOME/.config/labwc/rc.xml"
+
+if [ ! -e "$RC_XML" ]; then
+  notify-send -u critical -i input-touchpad "System" "Файл $RC_XML не найден"
+  exit 1
+fi
+
+REAL_RC="$(readlink -f "$RC_XML")"
+
+if grep -qE '<sendEventsMode>no</sendEventsMode>.*toggle-touchpad-labwc' "$REAL_RC"; then
+  sed -i 's|<sendEventsMode>no</sendEventsMode> <!-- toggle-touchpad-labwc -->|<sendEventsMode>yes</sendEventsMode> <!-- toggle-touchpad-labwc -->|' "$REAL_RC"
+  notify-send -u low -i input-touchpad "System" "Тачпад включен"
+elif grep -qE '<sendEventsMode>(yes|disabledOnExternalMouse)</sendEventsMode>.*toggle-touchpad-labwc' "$REAL_RC"; then
+  sed -i -E 's|<sendEventsMode>(yes\|disabledOnExternalMouse)</sendEventsMode> <!-- toggle-touchpad-labwc -->|<sendEventsMode>no</sendEventsMode> <!-- toggle-touchpad-labwc -->|' "$REAL_RC"
+  notify-send -u low -i input-touchpad-disabled "System" "Тачпад выключен"
+else
+  notify-send -u critical -i input-touchpad "System" "Секция toggle-touchpad-labwc не найдена в rc.xml"
+  exit 1
+fi
+
+labwc --reconfigure

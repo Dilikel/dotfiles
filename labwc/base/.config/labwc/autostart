@@ -1,0 +1,31 @@
+#!/bin/sh
+
+run_app() {
+  if command -v uwsm-app >/dev/null 2>&1 && uwsm check is-active compositor-only >/dev/null 2>&1; then
+    uwsm-app -- "$@" >/dev/null 2>&1 &
+  else
+    "$@" >/dev/null 2>&1 &
+  fi
+}
+
+if ! command -v uwsm >/dev/null 2>&1 || ! uwsm check is-active compositor-only >/dev/null 2>&1; then
+  systemctl --user --no-block start labwc-session.target >/dev/null 2>&1
+fi
+
+if [ -f "$HOME/.config/kanshi/config" ]; then
+  run_app kanshi
+fi
+
+run_app hypridle -c "$HOME/.config/hypr/hypridle_labwc.conf"
+run_app waybar -c "$HOME/.config/waybar/labwc_config.jsonc"
+run_app mako
+run_app swaybg -i "$HOME/.config/backgrounds/mountains.jpeg"
+run_app swayosd-server
+
+if [ -x /usr/lib/polkit-gnome/polkit-gnome-authentication-agent-1 ]; then
+  run_app /usr/lib/polkit-gnome/polkit-gnome-authentication-agent-1
+fi
+
+cliphist wipe >/dev/null 2>&1
+run_app wl-paste --type text --watch cliphist store
+run_app wl-paste --type image --watch cliphist store
