@@ -154,7 +154,7 @@
     </keybind>
 
     <keybind key="W-S-a">
-      <action name="Execute" command="foot -c ~/.config/foot/labwc_foot.ini -e wiremix" />
+      <action name="Execute" command="foot -c ~/.config/foot/labwc_foot.ini -e pulsemixer" />
     </keybind>
     <keybind key="W-S-b">
       <action name="Execute" command="foot -c ~/.config/foot/labwc_foot.ini -e bluetui" />
