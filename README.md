@@ -154,7 +154,7 @@ chmod +x ~/.local/bin/*
 
 [`impala`](https://github.com/pythops/impala) и [`bluetui`](https://github.com/pythops/bluetui) это только TUI-клиенты: сами они в фоне не запускаются, но общаются с сервисами [`iwd`](https://git.kernel.org/pub/scm/network/wireless/iwd.git/) и `bluetooth`, и без них ничего не покажут.
 
-Слой навигации [`keyd`](https://github.com/rvaiya/keyd): `CapsLock + h/j/k/l` это стрелки, `a`/`e` это Home/End, `u`/`d` это PageUp/PageDown.
+Слой навигации [`keyd`](https://github.com/rvaiya/keyd): `CapsLock + h/j/k/l` это стрелки, `w/b` это прыжки по словам (`Shift` выделяет), `a/e` это Home/End, `u/d` это PageUp/PageDown, `x` это Delete.
 
 ---
 

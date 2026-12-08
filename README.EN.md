@@ -154,7 +154,7 @@ The installer enables these services itself. If you installed manually, enable t
 
 [`impala`](https://github.com/pythops/impala) and [`bluetui`](https://github.com/pythops/bluetui) are only TUI clients: they don't run in the background, but they talk to the [`iwd`](https://git.kernel.org/pub/scm/network/wireless/iwd.git/) and `bluetooth` services and show nothing without them.
 
-[`keyd`](https://github.com/rvaiya/keyd) navigation layer: `CapsLock + h/j/k/l` are arrows, `a`/`e` are Home/End, `u`/`d` are PageUp/PageDown.
+[`keyd`](https://github.com/rvaiya/keyd) navigation layer: `CapsLock + h/j/k/l` are arrows, `w/b` jump by words (`Shift` selects), `a/e` are Home/End, `u/d` are PageUp/PageDown, `x` is Delete.
 
 ---
 
